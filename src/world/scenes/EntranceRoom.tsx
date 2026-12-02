@@ -338,8 +338,8 @@ export default function EntranceRoom({ onViewAbout, onSelectCertificate, onExitS
       {/* Interactive Glowing Frog Lamp on Right Corner of Desk */}
       <FrogLamp position={[3.68, 0.85, -2.35]} />
 
-      {/* ── Bookshelf & Cozy Reading Corner on West Side ───────── */}
-      <StockedBookshelf position={[-4.95, 0, -2.0]} rotationY={Math.PI / 2} width={2.3} woodMat={woodMat} seed={4} />
+      {/* ── Bookshelf (flush against West Wall north of Certificate doorway) & Reading Chair ── */}
+      <StockedBookshelf position={[-5.18, 0, -3.45]} rotationY={Math.PI / 2} width={2.15} woodMat={woodMat} seed={4} />
 
       <group position={[-3.2, 0, 2.4]} rotation={[0, 0.65, 0]}>
         <mesh position={[0, 0.38, 0]} castShadow>

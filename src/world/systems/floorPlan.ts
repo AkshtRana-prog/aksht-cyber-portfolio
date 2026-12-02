@@ -125,9 +125,9 @@ const INTERIOR_WALKABLE: AABB2D[] = [
 ];
 
 const INTERIOR_SOLIDS: AABB2D[] = [
-  // Room 1: Study Desk & Chair, bookshelf, armchair
+  // Room 1: Study Desk & Chair, flush West bookshelf, armchair
   { minX: 1.2,   maxX: 3.9,   minZ: -3.65, maxZ: -2.05 },
-  { minX: -5.0,  maxX: -4.25, minZ: -3.2,  maxZ: -0.6 },
+  { minX: -5.3,  maxX: -4.9,  minZ: -4.6,  maxZ: -2.3 },
   { minX: -3.9,  maxX: -2.5,  minZ: 1.7,   maxZ: 3.1 },
   // Room 2: Certificate center display pedestal & corner bookcases
   { minX: -12.75, maxX: -10.85, minZ: -0.95, maxZ: 0.95 },
