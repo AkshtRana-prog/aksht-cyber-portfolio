@@ -626,3 +626,56 @@ export function getSignTexture(title: string, subtitle?: string, dark = false): 
     return tex;
   });
 }
+
+// ─── Moonlit Window Exterior Night View Texture ───────────────────────────────
+export function getWindowViewTexture(): THREE.CanvasTexture {
+  return cached('window-moonlit-view', () => {
+    const [c, ctx] = makeCanvas(256, 384);
+    const skyGrad = ctx.createLinearGradient(0, 0, 0, 384);
+    skyGrad.addColorStop(0, '#0D222B');
+    skyGrad.addColorStop(0.55, '#193C47');
+    skyGrad.addColorStop(0.85, '#275358');
+    skyGrad.addColorStop(1, '#122923');
+    ctx.fillStyle = skyGrad;
+    ctx.fillRect(0, 0, 256, 384);
+
+    // Pale glowing moon & halo
+    const moonGlow = ctx.createRadialGradient(184, 82, 8, 184, 82, 72);
+    moonGlow.addColorStop(0, 'rgba(232, 248, 255, 0.95)');
+    moonGlow.addColorStop(0.35, 'rgba(154, 214, 232, 0.45)');
+    moonGlow.addColorStop(1, 'rgba(25, 60, 71, 0)');
+    ctx.fillStyle = moonGlow;
+    ctx.fillRect(90, 0, 166, 170);
+    ctx.fillStyle = '#EAF7FF';
+    ctx.beginPath();
+    ctx.arc(184, 82, 22, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Faint night stars
+    ctx.fillStyle = '#D8F0FF';
+    [[34, 42], [72, 28], [116, 66], [48, 108], [220, 40], [142, 34]].forEach(([sx, sy]) => {
+      ctx.fillRect(sx, sy, 3, 3);
+    });
+
+    // Distant swamp tree silhouettes
+    ctx.fillStyle = '#0B1D19';
+    ctx.beginPath();
+    ctx.moveTo(0, 384);
+    ctx.lineTo(0, 290);
+    ctx.lineTo(35, 220);
+    ctx.lineTo(68, 285);
+    ctx.lineTo(105, 240);
+    ctx.lineTo(148, 300);
+    ctx.lineTo(192, 215);
+    ctx.lineTo(232, 280);
+    ctx.lineTo(256, 255);
+    ctx.lineTo(256, 384);
+    ctx.closePath();
+    ctx.fill();
+
+    const tex = new THREE.CanvasTexture(c);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    tex.needsUpdate = true;
+    return tex;
+  });
+}

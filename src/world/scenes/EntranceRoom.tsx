@@ -13,6 +13,7 @@ import {
   getMonitorTexture,
   getPinboardTexture,
   getSignTexture,
+  getWindowViewTexture,
 } from '../materials/proceduralTextures';
 import { InteractionSystem } from '../systems/InteractionSystem';
 import { AudioManager } from '../../audio/proceduralAudio';
@@ -35,6 +36,7 @@ export default function EntranceRoom({ onViewAbout, onSelectCertificate, onExitS
   const certTextures = useCertificateTextures();
   const rugTex = useMemo(() => getRugTexture('study'), []);
   const pinboardTex = useMemo(() => getPinboardTexture(), []);
+  const windowTex = useMemo(() => getWindowViewTexture(), []);
   const screenTex = useMemo(
     () =>
       getMonitorTexture(
@@ -97,10 +99,10 @@ export default function EntranceRoom({ onViewAbout, onSelectCertificate, onExitS
         </mesh>
       ))}
 
-      {/* ── Central Overhead Brass Chandelier + Main Warm Light ── */}
-      <group position={[0, 3.82, 0]}>
-        <mesh position={[0, 0.2, 0]} material={metalMat}>
-          <cylinderGeometry args={[0.025, 0.025, 0.42, 6]} />
+      {/* ── Central Overhead Brass Chandelier + Main Warm Light (clears ceiling beam cleanly) ── */}
+      <group position={[0, 3.68, 0]}>
+        <mesh position={[0, 0.24, 0]} material={metalMat}>
+          <cylinderGeometry args={[0.025, 0.025, 0.5, 6]} />
         </mesh>
         <mesh rotation={[Math.PI / 2, 0, 0]} material={metalMat}>
           <torusGeometry args={[0.55, 0.03, 6, 18]} />
@@ -193,19 +195,38 @@ export default function EntranceRoom({ onViewAbout, onSelectCertificate, onExitS
           <meshStandardMaterial map={exitSignTex} emissive="#FFD590" emissiveMap={exitSignTex} emissiveIntensity={0.35} />
         </mesh>
       </group>
-      {/* South Wall Windows */}
-      {[-3.6, 3.6].map((wx, i) => (
-        <group key={`s-win-${i}`} position={[wx, 2.2, 5.34]}>
-          <mesh>
-            <planeGeometry args={[1.5, 2.2]} />
-            <meshStandardMaterial color="#183834" emissive="#204D48" emissiveIntensity={0.85} />
+      {/* Two Grand Moonlit Bay Windows on South Wall (rotated cleanly inward toward room) */}
+      {[-3.45, 3.45].map((wx, i) => (
+        <group key={`s-win-${i}`} position={[wx, 2.25, 5.34]} rotation={[0, Math.PI, 0]}>
+          {/* Outer Dark Oak Frame & Projecting Window Sill */}
+          <mesh material={darkWoodMat} castShadow>
+            <boxGeometry args={[1.88, 2.38, 0.06]} />
           </mesh>
-          <mesh position={[0, 0, -0.02]} material={darkWoodMat}>
-            <boxGeometry args={[0.08, 2.2, 0.05]} />
+          <mesh position={[0, -1.2, 0.08]} material={woodMat} castShadow>
+            <boxGeometry args={[2.06, 0.10, 0.20]} />
           </mesh>
-          <mesh position={[0, 0, -0.02]} material={darkWoodMat}>
-            <boxGeometry args={[1.5, 0.08, 0.05]} />
+          {/* Luminous Moonlit Swamp Glass Pane facing into the Main Room */}
+          <mesh position={[0, 0, 0.042]}>
+            <planeGeometry args={[1.68, 2.18]} />
+            <meshStandardMaterial
+              map={windowTex}
+              emissive="#64AFC2"
+              emissiveMap={windowTex}
+              emissiveIntensity={0.95}
+              roughness={0.2}
+            />
           </mesh>
+          {/* Timber Mullion Bars */}
+          <mesh position={[0, 0, 0.06]} material={darkWoodMat}>
+            <boxGeometry args={[0.08, 2.22, 0.04]} />
+          </mesh>
+          <mesh position={[0, 0.22, 0.06]} material={darkWoodMat}>
+            <boxGeometry args={[1.72, 0.08, 0.04]} />
+          </mesh>
+          <mesh position={[0, -0.45, 0.06]} material={darkWoodMat}>
+            <boxGeometry args={[1.72, 0.07, 0.04]} />
+          </mesh>
+          <pointLight position={[0, 0, 0.65]} color="#88D0E8" intensity={5.5} distance={7.5} decay={2} />
         </group>
       ))}
 
@@ -298,12 +319,12 @@ export default function EntranceRoom({ onViewAbout, onSelectCertificate, onExitS
           <boxGeometry args={[0.24, 0.05, 0.31]} />
           <meshStandardMaterial color="#2E5470" roughness={0.85} />
         </mesh>
-        <mesh position={[0.62, 0.91, 0.24]} castShadow>
+        <mesh position={[0.42, 0.91, 0.26]} castShadow>
           <cylinderGeometry args={[0.05, 0.045, 0.11, 10]} />
           <meshStandardMaterial color="#D8CFC0" roughness={0.5} />
         </mesh>
         {/* Desk Clock */}
-        <group position={[0.92, 0.96, -0.35]} rotation={[0, -0.4, 0]}>
+        <group position={[0.64, 0.96, -0.36]} rotation={[0, -0.4, 0]}>
           <mesh rotation={[Math.PI / 2, 0, 0]} material={metalMat}>
             <cylinderGeometry args={[0.11, 0.11, 0.05, 16]} />
           </mesh>
@@ -339,15 +360,15 @@ export default function EntranceRoom({ onViewAbout, onSelectCertificate, onExitS
         </mesh>
       </group>
 
-      {/* Wall Sconces */}
-      <WallSconce position={[-5.35, 2.35, 2.8]} rotationY={Math.PI / 2} />
-      <WallSconce position={[5.35, 2.35, 2.8]} rotationY={-Math.PI / 2} />
+      {/* Wall Sconces positioned cleanly away from doorway jambs (z=1.5) & wall frames (z=3.85) */}
+      <WallSconce position={[-5.33, 2.35, 2.15]} rotationY={Math.PI / 2} />
+      <WallSconce position={[5.33, 2.35, 2.15]} rotationY={-Math.PI / 2} />
 
-      {/* Featured Real Certificate Pictures Showcased on Study Walls */}
+      {/* Featured Real Certificate Pictures Showcased on Study Walls (zero sconce overlap!) */}
       {[
-        { certId: certificates[0]?.id ?? 'ceh', pos: [5.34, 2.15, -3.55] as [number, number, number], rotY: -Math.PI / 2 },
-        { certId: certificates[5]?.id ?? 'thm-soc-l1', pos: [5.34, 2.15, 3.25] as [number, number, number], rotY: -Math.PI / 2 },
-        { certId: certificates[1]?.id ?? 'letsdefend-blue', pos: [-5.34, 2.2, 3.25] as [number, number, number], rotY: Math.PI / 2 },
+        { certId: certificates[0]?.id ?? 'ceh', pos: [5.33, 2.15, -3.55] as [number, number, number], rotY: -Math.PI / 2 },
+        { certId: certificates[5]?.id ?? 'thm-soc-l1', pos: [5.33, 2.15, 3.85] as [number, number, number], rotY: -Math.PI / 2 },
+        { certId: certificates[1]?.id ?? 'letsdefend-blue', pos: [-5.33, 2.15, 3.85] as [number, number, number], rotY: Math.PI / 2 },
       ].map((fc) => {
         const tex = certTextures[fc.certId];
         if (!tex) return null;
