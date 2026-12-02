@@ -94,9 +94,14 @@ export default function About() {
           transition={{ duration: 0.6, delay: 0.15 }}
           className="lg:col-span-5 flex flex-col rounded-2xl bg-[#0a110e]/90 border border-emerald-500/30 p-6 sm:p-8 backdrop-blur-xl shadow-[0_15px_40px_rgba(0,0,0,0.8)] relative overflow-hidden"
         >
-          <div className="flex items-center justify-between pb-4 border-b border-emerald-500/20 mb-6">
-            <div className="flex items-center gap-2.5">
-              <div className="w-3 h-3 rounded-full bg-emerald-400 shadow-[0_0_10px_#10b981]" />
+          <div className="flex items-center justify-between pb-4 border-b border-emerald-500/20 mb-5">
+            <div className="flex items-center gap-3">
+              <img
+                src="/aksht-pixel.png"
+                alt="Aksht Rana pixel portrait"
+                className="w-12 h-11 rounded-lg object-cover border border-emerald-500/40"
+                style={{ imageRendering: "pixelated" }}
+              />
               <span className="text-xs font-mono font-bold text-slate-200 tracking-wider">
                 SECURITY_PROFILE.JSON
               </span>

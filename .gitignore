@@ -22,3 +22,7 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Workspace artifacts / legacy nested copy
+task.md
+frontend/
