@@ -126,7 +126,7 @@ export default function ContactRoom({ onContact }: ContactRoomProps) {
       ))}
 
       {/* Conservatory Amber Lantern Light */}
-      <pointLight position={[12.4, 3.3, -10.2]} color="#FFCF7C" intensity={26} distance={18} decay={2} castShadow />
+      <pointLight position={[12.4, 3.3, -10.2]} color="#FFCF7C" intensity={26} distance={18} decay={2} />
 
       {/* ── Messenger Writing Desk (Letter, Wax-Sealed Envelope, Quill) ── */}
       <group

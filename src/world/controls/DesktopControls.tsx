@@ -60,6 +60,9 @@ export default function DesktopControls({
   const zoom = useRef(5.4);
   const stepTimer = useRef(0);
   const lastTeleport = useRef(-1);
+  const scratchDir = useRef(new THREE.Vector3());
+  const scratchDesired = useRef(new THREE.Vector3());
+  const scratchClamped = useRef(new THREE.Vector3());
   const { camera, gl } = useThree();
 
   const isInterior = scene !== 'swamp';
@@ -271,7 +274,7 @@ export default function DesktopControls({
     const k = keys.current;
     const speed = k.run ? 5.8 : 3.4;
 
-    const dir = new THREE.Vector3();
+    const dir = scratchDir.current.set(0, 0, 0);
     if (k.forward) dir.z -= 1;
     if (k.back) dir.z += 1;
     if (k.left) dir.x -= 1;
@@ -357,8 +360,10 @@ export default function DesktopControls({
     const shoulder = isInterior ? 0.44 : 0;
     const camX = player.position.x + Math.sin(effYaw) * camDist + Math.cos(effYaw) * shoulder;
     const camZ = player.position.z + Math.cos(effYaw) * camDist - Math.sin(effYaw) * shoulder;
-    const desired = new THREE.Vector3(camX, player.position.y + camHeight, camZ);
-    const finalCam = isInterior ? clampInteriorCamera(desired, player.position) : desired;
+    const desired = scratchDesired.current.set(camX, player.position.y + camHeight, camZ);
+    const finalCam = isInterior
+      ? clampInteriorCamera(desired, player.position, scratchClamped.current)
+      : desired;
 
     camera.position.lerp(finalCam, reducedMotion ? 1.0 : Math.min(1, delta * 10));
     const lookAhead = isInterior ? 0.85 : 2.2;

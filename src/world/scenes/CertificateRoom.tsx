@@ -87,7 +87,7 @@ export default function CertificateRoom({ onSelectCertificate }: CertificateRoom
       </mesh>
 
       {/* Warm Gallery Ceiling Light */}
-      <pointLight position={[-11.5, 3.6, 0]} color="#FFD496" intensity={36} distance={18} decay={2} castShadow />
+      <pointLight position={[-11.5, 3.6, 0]} color="#FFD496" intensity={36} distance={18} decay={2} />
 
       {/* ── Central Achievement Display Pedestal ───────────────── */}
       <group

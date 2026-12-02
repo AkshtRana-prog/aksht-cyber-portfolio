@@ -1,4 +1,4 @@
-import { useMemo, useRef, Suspense } from 'react';
+import { useEffect, useMemo, useRef, Suspense } from 'react';
 import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
 import SwampWater from '../environment/SwampWater';
@@ -217,11 +217,36 @@ function FallenLog({ position, rotY = 0 }: { position: [number, number, number];
   );
 }
 
+function StarField({ stars }: { stars: [number, number, number][] }) {
+  const ref = useRef<THREE.InstancedMesh>(null);
+  useEffect(() => {
+    const mesh = ref.current;
+    if (!mesh) return;
+    const dummy = new THREE.Object3D();
+    stars.forEach((pos, i) => {
+      const scale = i % 4 === 0 ? 0.16 : 0.1;
+      dummy.position.set(pos[0], pos[1], pos[2]);
+      dummy.scale.setScalar(scale);
+      dummy.updateMatrix();
+      mesh.setMatrixAt(i, dummy.matrix);
+    });
+    mesh.instanceMatrix.needsUpdate = true;
+    mesh.computeBoundingSphere();
+  }, [stars]);
+
+  return (
+    <instancedMesh ref={ref} args={[undefined, undefined, stars.length]} frustumCulled={false}>
+      <sphereGeometry args={[1, 4, 4]} />
+      <meshBasicMaterial color="#DCECF2" />
+    </instancedMesh>
+  );
+}
+
 export default function SwampScene({ onDoorClick, qualityLevel = 'medium' }: SwampSceneProps) {
   const counts = {
-    low:    { veg: 45,  firefly: 24, waterSeg: 24, mist: 6 },
-    medium: { veg: 90,  firefly: 55, waterSeg: 48, mist: 12 },
-    high:   { veg: 160, firefly: 110, waterSeg: 72, mist: 18 },
+    low:    { veg: 32,  firefly: 18, waterSeg: 20, mist: 5 },
+    medium: { veg: 65,  firefly: 36, waterSeg: 36, mist: 8 },
+    high:   { veg: 110, firefly: 65, waterSeg: 48, mist: 12 },
   }[qualityLevel];
 
   const stars = useMemo(() => {
@@ -252,8 +277,8 @@ export default function SwampScene({ onDoorClick, qualityLevel = 'medium' }: Swa
         color="#C8E4F4"
         intensity={2.7}
         castShadow={qualityLevel !== 'low'}
-        shadow-mapSize-width={2048}
-        shadow-mapSize-height={2048}
+        shadow-mapSize-width={1024}
+        shadow-mapSize-height={1024}
         shadow-camera-near={1}
         shadow-camera-far={95}
         shadow-camera-left={-30}
@@ -282,12 +307,7 @@ export default function SwampScene({ onDoorClick, qualityLevel = 'medium' }: Swa
         <sphereGeometry args={[3.8, 16, 12]} />
         <meshStandardMaterial color="#EAF4F8" emissive="#C8E4F2" emissiveIntensity={1.6} roughness={0.9} />
       </mesh>
-      {stars.map((pos, i) => (
-        <mesh key={`star-${i}`} position={pos}>
-          <sphereGeometry args={[i % 4 === 0 ? 0.16 : 0.1, 4, 4]} />
-          <meshBasicMaterial color="#DCECF2" />
-        </mesh>
-      ))}
+      <StarField stars={stars} />
 
       {/* ── Terrain & Reflective Swamp Water ─────────────────────── */}
       <SwampTerrain />

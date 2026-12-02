@@ -19,14 +19,16 @@ import { InteractionSystem } from '../systems/InteractionSystem';
 import { AudioManager } from '../../audio/proceduralAudio';
 import { useCertificateTextures } from '../materials/certificateTextures';
 import { certificates } from '../../content/certificates';
+import { posts } from '../../content/posts';
 
 interface EntranceRoomProps {
   onViewAbout: () => void;
   onSelectCertificate?: (id: string) => void;
+  onSelectPost?: (id: string) => void;
   onExitSwamp: () => void;
 }
 
-export default function EntranceRoom({ onViewAbout, onSelectCertificate, onExitSwamp }: EntranceRoomProps) {
+export default function EntranceRoom({ onViewAbout, onSelectCertificate, onSelectPost, onExitSwamp }: EntranceRoomProps) {
   const floorMat = useMemo(() => createWoodMaterial('floor', 3, 3), []);
   const woodMat = useMemo(() => createWoodMaterial('aged', 2, 2), []);
   const darkWoodMat = useMemo(() => createWoodMaterial('dark', 1, 2), []);
@@ -114,7 +116,7 @@ export default function EntranceRoom({ onViewAbout, onSelectCertificate, onExitS
           </mesh>
         ))}
       </group>
-      <pointLight position={[-0.6, 3.4, 0.4]} color="#FFC678" intensity={24} distance={16} decay={2} castShadow />
+      <pointLight position={[-0.6, 3.4, 0.4]} color="#FFC678" intensity={24} distance={16} decay={2} />
 
       {/* ── Three Connected Walkable Doorways with Open Hinged Doors ─ */}
       {/* North Door -> Descend to Underground Cyber Dungeon */}
@@ -226,7 +228,6 @@ export default function EntranceRoom({ onViewAbout, onSelectCertificate, onExitS
           <mesh position={[0, -0.45, 0.06]} material={darkWoodMat}>
             <boxGeometry args={[1.72, 0.07, 0.04]} />
           </mesh>
-          <pointLight position={[0, 0, 0.65]} color="#88D0E8" intensity={5.5} distance={7.5} decay={2} />
         </group>
       ))}
 
@@ -339,7 +340,17 @@ export default function EntranceRoom({ onViewAbout, onSelectCertificate, onExitS
       <FrogLamp position={[3.68, 0.85, -2.35]} />
 
       {/* ── Bookshelf (flush against West Wall north of Certificate doorway) & Reading Chair ── */}
-      <StockedBookshelf position={[-5.18, 0, -3.45]} rotationY={Math.PI / 2} width={2.15} woodMat={woodMat} seed={4} />
+      <StockedBookshelf
+        position={[-5.18, 0, -3.45]}
+        rotationY={Math.PI / 2}
+        width={2.15}
+        woodMat={woodMat}
+        seed={4}
+        onSelectBook={onSelectPost ? (idx) => {
+          AudioManager.play('book-open');
+          onSelectPost(posts[idx % posts.length].id);
+        } : undefined}
+      />
 
       <group position={[-3.2, 0, 2.4]} rotation={[0, 0.65, 0]}>
         <mesh position={[0, 0.38, 0]} castShadow>

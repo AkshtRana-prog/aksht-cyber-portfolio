@@ -191,11 +191,14 @@ export default function Vegetation({ count = 90 }: { count?: number }) {
     }
   }, [placement, cattailCount, dummy]);
 
-  // Gentle wind sway on reeds & floating bob on lilies
+  // Gentle wind sway on reeds & floating bob on lilies (throttled ~20 Hz to avoid per-frame GPU uploads)
   const clock = useRef(0);
+  const lilyAccum = useRef(0);
   useFrame((_, delta) => {
     clock.current += delta;
-    if (lilyRef.current) {
+    lilyAccum.current += delta;
+    if (lilyRef.current && lilyAccum.current >= 0.05) {
+      lilyAccum.current = 0;
       placement.lilies.forEach((l, i) => {
         dummy.position.set(
           l.x + Math.sin(clock.current * 0.4 + i) * 0.04,
@@ -214,7 +217,7 @@ export default function Vegetation({ count = 90 }: { count?: number }) {
   return (
     <group>
       {/* Reed stalks */}
-      <instancedMesh ref={reedRef} args={[undefined, undefined, reedCount]} castShadow>
+      <instancedMesh ref={reedRef} args={[undefined, undefined, reedCount]}>
         <cylinderGeometry args={[0.02, 0.045, 1, 5]} />
         <meshStandardMaterial color="#4E683B" roughness={0.9} />
       </instancedMesh>
@@ -226,7 +229,7 @@ export default function Vegetation({ count = 90 }: { count?: number }) {
       </instancedMesh>
 
       {/* Swamp fern / fanned grass frond clusters */}
-      <instancedMesh ref={fernRef} args={[fernGeo, undefined, fernCount]} castShadow>
+      <instancedMesh ref={fernRef} args={[fernGeo, undefined, fernCount]}>
         <meshStandardMaterial color="#2E4C2F" roughness={0.9} side={THREE.DoubleSide} />
       </instancedMesh>
 
@@ -257,50 +260,6 @@ export function Fireflies({ count = 60 }: { count?: number }) {
 
   const dummy = useMemo(() => new THREE.Object3D(), []);
 
-  // Multi-blade fanned swamp fern tuft geometry (crossed slender curved blades instead of toy cones)
-  const fernGeo = useMemo(() => {
-    const geos: THREE.BufferGeometry[] = [];
-    const blades = 5;
-    for (let b = 0; b < blades; b++) {
-      const ang = (b / blades) * Math.PI * 2;
-      const plane = new THREE.PlaneGeometry(0.18, 0.88, 1, 3);
-      const pos = plane.attributes.position;
-      for (let i = 0; i < pos.count; i++) {
-        const y = pos.getY(i) + 0.44; // 0..0.88
-        const x = pos.getX(i);
-        const taper = 1 - Math.pow(y / 0.88, 1.4) * 0.92;
-        const droop = Math.pow(y / 0.88, 2) * 0.28;
-        pos.setX(i, x * taper);
-        pos.setY(i, y * 0.85);
-        pos.setZ(i, droop);
-      }
-      plane.rotateY(ang);
-      plane.computeVertexNormals();
-      geos.push(plane);
-    }
-    // Merge into single Geometry manually
-    const totalVerts = geos.reduce((acc, g) => acc + g.attributes.position.count, 0);
-    const positions = new Float32Array(totalVerts * 3);
-    const normals = new Float32Array(totalVerts * 3);
-    const indices: number[] = [];
-    let vOffset = 0;
-    for (const g of geos) {
-      positions.set(g.attributes.position.array as Float32Array, vOffset * 3);
-      normals.set(g.attributes.normal.array as Float32Array, vOffset * 3);
-      const idx = g.getIndex();
-      if (idx) {
-        for (let k = 0; k < idx.count; k++) indices.push(idx.getX(k) + vOffset);
-      }
-      vOffset += g.attributes.position.count;
-      g.dispose();
-    }
-    const merged = new THREE.BufferGeometry();
-    merged.setAttribute('position', new THREE.BufferAttribute(positions, 3));
-    merged.setAttribute('normal', new THREE.BufferAttribute(normals, 3));
-    merged.setIndex(indices);
-    return merged;
-  }, []);
-
   useFrame((_, delta) => {
     if (!meshRef.current) return;
     clock.current += delta;
@@ -321,15 +280,9 @@ export function Fireflies({ count = 60 }: { count?: number }) {
   });
 
   return (
-    <instancedMesh ref={meshRef} args={[undefined, undefined, count]}>
-      <sphereGeometry args={[0.042, 6, 6]} />
-      <meshStandardMaterial
-        color="#D6FF9A"
-        emissive="#A6FF5A"
-        emissiveIntensity={2.8}
-        transparent
-        opacity={0.92}
-      />
+    <instancedMesh ref={meshRef} args={[undefined, undefined, count]} frustumCulled={false}>
+      <sphereGeometry args={[0.042, 5, 5]} />
+      <meshBasicMaterial color="#CAFF8A" transparent opacity={0.92} />
     </instancedMesh>
   );
 }

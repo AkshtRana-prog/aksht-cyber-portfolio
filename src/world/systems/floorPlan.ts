@@ -193,10 +193,10 @@ const INTERIOR_CAMERA_VOLUMES: AABB2D[] = [
  * Pulls camera inward along the view ray from player -> desired position
  * so walls never obscure the player while handling stairwell & underground elevations cleanly.
  */
-export function clampInteriorCamera(desired: THREE.Vector3, playerPos: THREE.Vector3): THREE.Vector3 {
+export function clampInteriorCamera(desired: THREE.Vector3, playerPos: THREE.Vector3, out?: THREE.Vector3): THREE.Vector3 {
   const pivotX = playerPos.x;
   const pivotZ = playerPos.z;
-  let chosen = desired.clone();
+  const chosen = out ? out.copy(desired) : desired.clone();
 
   if (!isInsideAny(desired.x, desired.z, INTERIOR_CAMERA_VOLUMES)) {
     const steps = 14;

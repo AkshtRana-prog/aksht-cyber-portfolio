@@ -52,6 +52,7 @@ function hasWebGL(): boolean {
 function LandingShowcaseCamera({ isMobile }: { isMobile: boolean }) {
   const { camera } = useThree();
   const baseTarget = useRef(new THREE.Vector3(0, -1.5, -5.5));
+  const desiredPos = useRef(new THREE.Vector3());
   const mouse = useRef({ x: 0, y: 0 });
 
   useEffect(() => {
@@ -68,7 +69,8 @@ function LandingShowcaseCamera({ isMobile }: { isMobile: boolean }) {
     const x = Math.sin(t) * (isMobile ? 2.8 : 4.2) + mouse.current.x * 2.8;
     const y = (isMobile ? 5.6 : 5.1) + Math.sin(t * 1.3) * 0.3 - mouse.current.y * 1.2;
     const z = (isMobile ? 33.5 : 26.8) + Math.cos(t * 0.65) * 1.2;
-    camera.position.lerp(new THREE.Vector3(x, y, z), 0.08);
+    desiredPos.current.set(x, y, z);
+    camera.position.lerp(desiredPos.current, 0.08);
     camera.lookAt(
       baseTarget.current.x + mouse.current.x * 1.1,
       baseTarget.current.y - mouse.current.y * 0.85,
@@ -194,6 +196,7 @@ export default function WorldCanvas({ onFallback }: WorldCanvasProps) {
         }}
         dpr={qs.dpr}
         shadows={qs.shadowMap}
+        performance={{ min: 0.5 }}
         camera={{ fov: 58, near: 0.1, far: 160, position: [0, 5.1, 27.0] }}
         style={{ background: '#0B1915' }}
       >

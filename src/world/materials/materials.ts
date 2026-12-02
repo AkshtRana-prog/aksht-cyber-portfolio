@@ -69,16 +69,13 @@ export function createWaterMaterial(): THREE.MeshStandardMaterial {
   });
 }
 
-export function createGlassMaterial(): THREE.MeshPhysicalMaterial {
-  return new THREE.MeshPhysicalMaterial({
-    color: new THREE.Color('#A7D2C8'),
+export function createGlassMaterial(): THREE.MeshStandardMaterial {
+  return new THREE.MeshStandardMaterial({
+    color: new THREE.Color('#9FD2CE'),
     roughness: 0.08,
-    metalness: 0.05,
-    transmission: 0.55,
+    metalness: 0.22,
     transparent: true,
-    opacity: 0.52,
-    reflectivity: 0.75,
-    thickness: 0.2,
+    opacity: 0.34,
   });
 }
 

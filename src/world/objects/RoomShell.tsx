@@ -1,7 +1,7 @@
 // Reusable procedural interior architectural helpers:
 // Walkable hinged doors with double-sided signs, stocked bookshelves, and warm study lamps.
 
-import { useMemo } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 import * as THREE from 'three';
 import { getSignTexture } from '../materials/proceduralTextures';
 
@@ -206,6 +206,26 @@ export function StockedBookshelf({
     return items;
   }, [width, seed]);
 
+  const booksRef = useRef<THREE.InstancedMesh>(null);
+  useEffect(() => {
+    const mesh = booksRef.current;
+    if (!mesh) return;
+    const dummy = new THREE.Object3D();
+    const color = new THREE.Color();
+    books.forEach((b, i) => {
+      dummy.position.set(b.x, b.y, 0.02);
+      dummy.rotation.set(0, 0, b.tilt);
+      dummy.scale.set(b.w, b.h, 0.24);
+      dummy.updateMatrix();
+      mesh.setMatrixAt(i, dummy.matrix);
+      color.set(b.color);
+      mesh.setColorAt(i, color);
+    });
+    mesh.instanceMatrix.needsUpdate = true;
+    if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
+    mesh.computeBoundingSphere();
+  }, [books]);
+
   return (
     <group position={position} rotation={[0, rotationY, 0]}>
       <mesh position={[0, height / 2, -0.17]} material={woodMat} castShadow receiveShadow>
@@ -218,24 +238,21 @@ export function StockedBookshelf({
         <boxGeometry args={[0.08, height, 0.38]} />
       </mesh>
       {[0.05, ...shelfYs, height - 0.04].map((y, i) => (
-        <mesh key={i} position={[0, y, 0]} material={woodMat} castShadow receiveShadow>
+        <mesh key={i} position={[0, y, 0]} material={woodMat} receiveShadow>
           <boxGeometry args={[width, 0.055, 0.36]} />
         </mesh>
       ))}
-      {books.map((b, i) => (
-        <mesh
-          key={i}
-          position={[b.x, b.y, 0.02]}
-          rotation={[0, 0, b.tilt]}
-          castShadow
-          onClick={onSelectBook ? (e) => { e.stopPropagation(); onSelectBook(i); } : undefined}
-          onPointerOver={onSelectBook ? (e) => { e.stopPropagation(); document.body.style.cursor = 'pointer'; } : undefined}
-          onPointerOut={onSelectBook ? () => { document.body.style.cursor = ''; } : undefined}
-        >
-          <boxGeometry args={[b.w, b.h, 0.24]} />
-          <meshStandardMaterial color={b.color} roughness={0.78} />
-        </mesh>
-      ))}
+      <instancedMesh
+        key={books.length}
+        ref={booksRef}
+        args={[undefined, undefined, books.length]}
+        onClick={onSelectBook ? (e) => { e.stopPropagation(); onSelectBook(e.instanceId ?? 0); } : undefined}
+        onPointerOver={onSelectBook ? (e) => { e.stopPropagation(); document.body.style.cursor = 'pointer'; } : undefined}
+        onPointerOut={onSelectBook ? () => { document.body.style.cursor = ''; } : undefined}
+      >
+        <boxGeometry args={[1, 1, 1]} />
+        <meshStandardMaterial color="#FFFFFF" roughness={0.78} />
+      </instancedMesh>
     </group>
   );
 }

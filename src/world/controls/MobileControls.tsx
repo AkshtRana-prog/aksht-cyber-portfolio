@@ -47,6 +47,8 @@ export default function MobileControls({
   const stepTimer = useRef(0);
   const swipeStart = useRef<{ x: number; y: number } | null>(null);
   const lastTeleport = useRef(-1);
+  const scratchDesired = useRef(new THREE.Vector3());
+  const scratchClamped = useRef(new THREE.Vector3());
   const { camera } = useThree();
   const isInterior = scene !== 'swamp';
 
@@ -196,12 +198,14 @@ export default function MobileControls({
     const camDist = isInterior ? 3.7 : 6.4;
     const camHeight = isInterior ? 2.32 : 2.15;
     const shoulder = isInterior ? 0.42 : 0;
-    const desired = new THREE.Vector3(
+    const desired = scratchDesired.current.set(
       player.position.x + Math.sin(camYaw.current) * camDist + Math.cos(camYaw.current) * shoulder,
       player.position.y + camHeight,
       player.position.z + Math.cos(camYaw.current) * camDist - Math.sin(camYaw.current) * shoulder
     );
-    const finalCam = isInterior ? clampInteriorCamera(desired, player.position) : desired;
+    const finalCam = isInterior
+      ? clampInteriorCamera(desired, player.position, scratchClamped.current)
+      : desired;
     camera.position.lerp(finalCam, Math.min(1, delta * 8));
     const lookAhead = isInterior ? 0.85 : 2.2;
     camera.lookAt(

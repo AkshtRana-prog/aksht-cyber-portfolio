@@ -135,7 +135,7 @@ export default function ArchiveRoom({ onSelectPost }: ArchiveRoomProps) {
       </mesh>
 
       {/* Warm Library Lighting */}
-      <pointLight position={[11.0, 3.5, 0]} color="#FFC87A" intensity={24} distance={18} decay={2} castShadow />
+      <pointLight position={[11.0, 3.5, 0]} color="#FFC87A" intensity={24} distance={18} decay={2} />
 
       {/* ── Stone Fireplace Hearth on East Wall ─────────────────── */}
       <group position={[17.0, 0, 0]}>

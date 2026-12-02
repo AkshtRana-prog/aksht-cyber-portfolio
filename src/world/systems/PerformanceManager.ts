@@ -18,16 +18,16 @@ function detectQuality(): QualityLevel {
   const memory = (navigator as Navigator & { deviceMemory?: number }).deviceMemory ?? 4;
   const cores = navigator.hardwareConcurrency ?? 4;
   if (isMobile || memory <= 2 || cores <= 2) return 'low';
-  if (memory <= 4 || cores <= 4) return 'medium';
-  return 'high';
+  if (memory >= 8 && cores >= 12) return 'high';
+  return 'medium';
 }
 
 const dpr = typeof window !== 'undefined' ? window.devicePixelRatio : 1;
 
 const PRESETS: Record<QualityLevel, QualitySettings> = {
-  low: { level: 'low', shadowMap: false, antialias: false, particleCount: 20, fogDensity: 0.05, waterSegments: 16, vegetationCount: 30, dpr: Math.min(dpr, 1.5) },
-  medium: { level: 'medium', shadowMap: true, antialias: true, particleCount: 60, fogDensity: 0.04, waterSegments: 32, vegetationCount: 70, dpr: Math.min(dpr, 2) },
-  high: { level: 'high', shadowMap: true, antialias: true, particleCount: 150, fogDensity: 0.035, waterSegments: 64, vegetationCount: 150, dpr: Math.min(dpr, 2) },
+  low: { level: 'low', shadowMap: false, antialias: false, particleCount: 20, fogDensity: 0.05, waterSegments: 16, vegetationCount: 30, dpr: Math.min(dpr, 1) },
+  medium: { level: 'medium', shadowMap: true, antialias: true, particleCount: 40, fogDensity: 0.04, waterSegments: 32, vegetationCount: 55, dpr: Math.min(dpr, 1.25) },
+  high: { level: 'high', shadowMap: true, antialias: true, particleCount: 75, fogDensity: 0.035, waterSegments: 48, vegetationCount: 95, dpr: Math.min(dpr, 1.5) },
 };
 
 class PerformanceManagerClass {

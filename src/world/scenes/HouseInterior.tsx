@@ -33,6 +33,21 @@ export default function HouseInterior({
       <fogExp2 attach="fog" color="#1B1612" density={0.022} />
       <hemisphereLight args={['#FFE4BA', '#3C2F23', 1.15]} />
       <ambientLight color="#6A513B" intensity={0.5} />
+      <directionalLight
+        position={[6, 14, 8]}
+        color="#FFE0B2"
+        intensity={0.35}
+        castShadow
+        shadow-mapSize-width={1024}
+        shadow-mapSize-height={1024}
+        shadow-camera-near={1}
+        shadow-camera-far={42}
+        shadow-camera-left={-24}
+        shadow-camera-right={24}
+        shadow-camera-top={24}
+        shadow-camera-bottom={-24}
+        shadow-bias={-0.0005}
+      />
 
       {/* Moonlit exterior window backdrop (no empty black void when looking out windows) */}
       <group position={[0, 0, 0]}>
@@ -57,6 +72,7 @@ export default function HouseInterior({
       <EntranceRoom
         onViewAbout={onViewAbout}
         onSelectCertificate={onSelectCertificate}
+        onSelectPost={onSelectPost}
         onExitSwamp={onExitSwamp}
       />
       <CertificateRoom onSelectCertificate={onSelectCertificate} />

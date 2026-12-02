@@ -297,9 +297,8 @@ export default function LaboratoryRoom({ onSelectProject }: LaboratoryRoomProps)
       ))}
 
       {/* Moody Underground Dungeon Lighting */}
-      <pointLight position={[0, FY + 3.4, -19.8]} color="#68E0F4" intensity={46} distance={24} decay={2} castShadow />
+      <pointLight position={[0, FY + 3.4, -19.8]} color="#68E0F4" intensity={48} distance={24} decay={2} />
       <pointLight position={[0, FY + 2.8, -24.5]} color="#4AF0A8" intensity={26} distance={16} decay={2} />
-      <pointLight position={[0, FY + 2.6, -13.5]} color="#48CEFF" intensity={22} distance={13} decay={2} />
 
       {/* Floor Recessed Glowing Cyber Circuit Channels */}
       {[-3.2, -0.4, 0.4, 3.2].map((cx, i) => (
